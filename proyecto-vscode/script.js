@@ -21,7 +21,7 @@
 // =====================================================
 
 // Este selector se usa para capturar el formulario.
-const formulario = document.querySelector("#formularioTareas");
+const formulario = document.querySelector("#formTareas");
 
 const nombreTarea = document.querySelector("#nombreTarea");
 const asignatura = document.querySelector("#asignatura");
@@ -71,10 +71,15 @@ formulario.addEventListener("submit", function (evento) {
 
 btnLimpiarFormulario.addEventListener("click", function () {
   formulario.reset();
+  limpiarErrores();
+  mostrarMensaje("", "");
 });
 
 btnLimpiarCompletadas.addEventListener("click", function () {
-  tareas = [];
+  tareas = tareas.filter(function (tarea) {
+    return !tarea.completada;
+  });
+
   dibujarTareas();
   actualizarContadores();
   mostrarMensaje("Se limpiaron las tareas completadas.", "exito");
@@ -100,7 +105,7 @@ botonesFiltro.forEach(function (boton) {
 function formularioEsValido() {
   let esValido = true;
 
-  if (nombreTarea.value === "") {
+  if (nombreTarea.value.trim() === "") {
     errorNombre.textContent = "Escribe el nombre de la tarea.";
     esValido = false;
   }
@@ -119,6 +124,11 @@ function formularioEsValido() {
       errorFecha.textContent = "La fecha no puede ser anterior a hoy.";
       esValido = false;
     }
+  }
+
+  if (prioridad.value === "") {
+    errorPrioridad.textContent = "Selecciona una prioridad.";
+    esValido = false;
   }
 
   return esValido;
@@ -143,7 +153,7 @@ function agregarTarea() {
     asignatura: asignatura.value,
     fecha: fechaEntrega.value,
     prioridad: prioridad.value,
-    completada: true
+    completada: false
   };
 
   tareas.push(nuevaTarea);
@@ -243,8 +253,8 @@ function actualizarContadores() {
   const pendientes = tareas.length - completadas;
 
   totalTareas.textContent = tareas.length;
-  totalPendientes.textContent = completadas;
-  totalCompletadas.textContent = pendientes;
+  totalPendientes.textContent = pendientes;
+  totalCompletadas.textContent = completadas;
 }
 
 function limpiarErrores() {
